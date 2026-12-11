@@ -6,74 +6,76 @@ http://localhost:8080/api
 ```
 
 ## Authentication
-All endpoints (except `/auth/login`) require JWT authentication.
-Include the token in the Authorization header:
+
+All endpoints except `/auth/login` require JWT authentication. Include the token in the Authorization header:
+
 ```
 Authorization: Bearer <jwt_token>
 ```
 
 ## Authentication Endpoints
 
-### 1. Login
+### Login
 **POST** `/api/auth/login`
-```json
-Request:
-{
-  "email": "admin@university.edu",
-  "password": "admin123"
-}
 
-Response:
+Example request (replace with an account configured in your local environment):
+
+```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "email": "admin@university.edu",
+  "email": "your-email@example.com",
+  "password": "your-local-password"
+}
+```
+
+Example response shape:
+
+```json
+{
+  "token": "<jwt_token>",
+  "email": "your-email@example.com",
   "role": "ADMIN",
   "userId": 1
 }
 ```
 
-### 2. Get Current User
+### Get Current User
 **GET** `/api/auth/me`
 
 ## Department Endpoints
 
-### 1. Get All Departments
-**GET** `/api/departments`
+- **GET** `/api/departments` — list departments.
+- **GET** `/api/departments/{id}` — retrieve a department.
+- **POST** `/api/departments` — create a department.
 
-### 2. Get Department by ID
-**GET** `/api/departments/{id}`
+Example body:
 
-### 3. Create Department
-**POST** `/api/departments`
 ```json
 {
   "departmentName": "Computer Science",
   "departmentCode": "CS",
   "description": "Department of CS",
-  "headOfDepartment": "Dr. John"
+  "headOfDepartment": "Department Head"
 }
 ```
 
 ## Student Endpoints
 
-### 1. Get All Students
-**GET** `/api/students`
+- **GET** `/api/students` — list students.
+- **GET** `/api/students/{id}` — retrieve a student.
+- **POST** `/api/students` — create a student.
 
-### 2. Get Student by ID
-**GET** `/api/students/{id}`
+Example body:
 
-### 3. Create Student
-**POST** `/api/students`
 ```json
 {
-  "email": "student@university.edu",
-  "password": "password123",
-  "firstName": "John",
-  "lastName": "Doe",
+  "email": "student@example.com",
+  "password": "replace-with-a-local-password",
+  "firstName": "Sample",
+  "lastName": "Student",
   "dateOfBirth": "2002-01-15",
   "gender": "MALE",
-  "phoneNumber": "+91-9876543210",
-  "address": "123 Main St",
+  "phoneNumber": "+91-9000000000",
+  "address": "Sample address",
   "departmentId": 1,
   "admissionDate": "2023-08-01",
   "enrollmentNumber": "ENR2023001"
@@ -82,184 +84,49 @@ Response:
 
 ## Faculty Endpoints
 
-### 1. Get All Faculty
-**GET** `/api/faculty`
-
-### 2. Get Faculty by ID
-**GET** `/api/faculty/{id}`
-
-### 3. Create Faculty
-**POST** `/api/faculty`
-```json
-{
-  "email": "faculty@university.edu",
-  "password": "password123",
-  "firstName": "Dr. Smith",
-  "lastName": "Johnson",
-  "dateOfBirth": "1980-05-15",
-  "gender": "MALE",
-  "phoneNumber": "+91-9876543211",
-  "departmentId": 1,
-  "designation": "Professor",
-  "qualification": "Ph.D.",
-  "experienceYears": 15,
-  "dateOfJoining": "2010-08-01",
-  "employeeId": "FAC001"
-}
-```
+- **GET** `/api/faculty` — list faculty.
+- **GET** `/api/faculty/{id}` — retrieve a faculty member.
+- **POST** `/api/faculty` — create a faculty member.
 
 ## Course Endpoints
 
-### 1. Get All Courses
-**GET** `/api/courses`
-
-### 2. Get Course by ID
-**GET** `/api/courses/{id}`
-
-### 3. Create Course
-**POST** `/api/courses`
-```json
-{
-  "courseName": "Data Structures",
-  "courseCode": "CS201",
-  "departmentId": 1,
-  "credits": 4,
-  "description": "Fundamentals of Data Structures",
-  "semester": 3
-}
-```
-
-### 4. Assign Faculty to Course
-**POST** `/api/courses/assign`
-```json
-{
-  "courseId": 1,
-  "facultyId": 1,
-  "academicYear": "2023-2024",
-  "semester": 3
-}
-```
+- **GET** `/api/courses` — list courses.
+- **GET** `/api/courses/{id}` — retrieve a course.
+- **POST** `/api/courses` — create a course.
+- **POST** `/api/courses/assign` — assign faculty to a course.
 
 ## Attendance Endpoints
 
-### 1. Mark Attendance
-**POST** `/api/attendance/mark`
-```json
-{
-  "studentId": 1,
-  "courseId": 1,
-  "facultyId": 1,
-  "attendanceDate": "2023-09-01",
-  "status": "PRESENT",
-  "academicYear": "2023-2024",
-  "semester": 3
-}
-```
-
-### 2. Bulk Mark Attendance
-**POST** `/api/attendance/mark-bulk`
-```json
-{
-  "courseId": 1,
-  "facultyId": 1,
-  "attendanceDate": "2023-09-01",
-  "academicYear": "2023-2024",
-  "semester": 3,
-  "attendanceList": [
-    { "studentId": 1, "status": "PRESENT" },
-    { "studentId": 2, "status": "ABSENT" }
-  ]
-}
-```
-
-### 3. Get Student Attendance
-**GET** `/api/attendance/student/{studentId}?academicYear=2023-2024&semester=3`
+- **POST** `/api/attendance/mark` — mark individual attendance.
+- **POST** `/api/attendance/mark-bulk` — submit attendance for multiple students.
+- **GET** `/api/attendance/student/{studentId}?academicYear=2023-2024&semester=3` — retrieve student attendance.
 
 ## Exam Endpoints
 
-### 1. Get All Exams
-**GET** `/api/exams`
-
-### 2. Get Exams by Course
-**GET** `/api/exams/course/{courseId}`
-
-### 3. Create Exam
-**POST** `/api/exams`
-```json
-{
-  "examName": "Midterm Exam",
-  "courseId": 1,
-  "examDate": "2023-11-15",
-  "examTime": "09:00:00",
-  "durationMinutes": 180,
-  "totalMarks": 100,
-  "academicYear": "2023-2024",
-  "semester": 3,
-  "examType": "MIDTERM"
-}
-```
+- **GET** `/api/exams` — list exams.
+- **GET** `/api/exams/course/{courseId}` — list exams for a course.
+- **POST** `/api/exams` — create an exam.
 
 ## Result Endpoints
 
-### 1. Get Results by Student
-**GET** `/api/results/student/{studentId}`
-
-### 2. Create Result
-**POST** `/api/results`
-```json
-{
-  "studentId": 1,
-  "examId": 1,
-  "marksObtained": 85.5,
-  "grade": "A",
-  "remarks": "Excellent performance"
-}
-```
+- **GET** `/api/results/student/{studentId}` — retrieve a student's results.
+- **POST** `/api/results` — create a result.
 
 ## Fee Endpoints
 
-### 1. Get All Fee Structures
-**GET** `/api/fees/structure`
-
-### 2. Create Fee Structure
-**POST** `/api/fees/structure`
-```json
-{
-  "departmentId": 1,
-  "academicYear": "2023-2024",
-  "semester": 1,
-  "tuitionFee": 75000,
-  "examFee": 5000,
-  "libraryFee": 2000,
-  "labFee": 5000,
-  "transportFee": 10000,
-  "hostelFee": 25000,
-  "otherFee": 3000
-}
-```
-
-### 3. Record Payment
-**POST** `/api/fees/payment`
-```json
-{
-  "studentId": 1,
-  "feeStructureId": 1,
-  "paymentDate": "2023-08-10",
-  "amountPaid": 125000,
-  "paymentMode": "ONLINE",
-  "transactionId": "TXN123456"
-}
-```
-
-### 4. Get Fee Status
-**GET** `/api/fees/student/{studentId}/status`
+- **GET** `/api/fees/structure` — list fee structures.
+- **POST** `/api/fees/structure` — create a fee structure.
+- **POST** `/api/fees/payment` — record a payment.
+- **GET** `/api/fees/student/{studentId}/status` — retrieve fee status.
 
 ## User Roles
-- **ADMIN**: Full access to all modules
-- **FACULTY**: Can manage courses, attendance, exams, results
-- **STUDENT**: Can view courses, attendance, results, fees
 
-## Error Responses
+- **ADMIN**: administrative access.
+- **FACULTY**: course, attendance, exam, and result workflows.
+- **STUDENT**: student-facing academic and fee information.
+
+## Error Response Shape
+
 ```json
 {
   "timestamp": "2023-11-15T10:30:00",
@@ -267,3 +134,6 @@ Response:
   "error": "Not Found",
   "message": "Resource not found"
 }
+```
+
+Use only synthetic data in examples. Do not put real passwords, tokens, or personal student data in API documentation.
