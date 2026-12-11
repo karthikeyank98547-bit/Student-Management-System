@@ -1,0 +1,158 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
+import toast from 'react-hot-toast';
+import {
+  Box, AppBar, Toolbar, Typography, Drawer, List, ListItem, ListItemIcon, ListItemText,
+  Grid, Card, CardContent, Button, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Paper, IconButton, Chip
+} from '@mui/material';
+import {
+  Dashboard, Book, Assignment, Assessment, Logout, Edit
+} from '@mui/icons-material';
+
+const drawerWidth = 240;
+
+const FacultyDashboard = () => {
+  const { user, logout } = useAuth();
+  const [activeModule, setActiveModule] = useState('dashboard');
+  const [assignments, setAssignments] = useState([]);
+  const [exams, setExams] = useState([]);
+
+  useEffect(() => {
+    fetchData();
+  }, [activeModule]);
+
+  const fetchData = async () => {
+    try {
+      // Fetch faculty assignments
+      const res = await api.get('/api/courses/faculty/1/assignments');
+      setAssignments(res.data);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
+  };
+
+  const handleLogout = () => {
+    logout();
+    toast.success('Logged out successfully');
+  };
+
+  const menuItems = [
+    { text: 'Dashboard', icon: <Dashboard />, module: 'dashboard' },
+    { text: 'My Courses', icon: <Book />, module: 'courses' },
+    { text: 'Attendance', icon: <Assignment />, module: 'attendance' },
+    { text: 'Exams', icon: <Assessment />, module: 'exams' },
+  ];
+
+  const renderDashboard = () => (
+    <Grid container spacing={3}>
+      <Grid item xs={12} md={4}>
+        <Card sx={{ bgcolor: '#1976d2', color: 'white' }}>
+          <CardContent>
+            <Typography variant="h6">Assigned Courses</Typography>
+            <Typography variant="h3">{assignments.length || 0}</Typography>
+          </CardContent>
+        </Card>
+      </Grid>
+      <Grid item xs={12} md={4}>
+        <Card sx={{ bgcolor: '#388e3c', color: 'white' }}>
+          <CardContent>
+            <Typography variant="h6">Created Exams</Typography>
+            <Typography variant="h3">{exams.length || 0}</Typography>
+          </CardContent>
+        </Card>
+      </Grid>
+  );
+
+  const renderCourses = () => (
+    <Box>
+      <Typography variant="h5" gutterBottom>My Assigned Courses</Typography>
+      <TableContainer component={Paper}>
+        <Table>
+          <TableHead>
+            <TableRow sx={{ bgcolor: '#f5f5f5' }}>
+              <TableCell><strong>Course Code</strong></TableCell>
+              <TableCell><strong>Course Name</strong></TableCell>
+              <TableCell><strong>Academic Year</strong></TableCell>
+              <TableCell><strong>Semester</strong></TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {assignments.map((assignment) => (
+              <TableRow key={assignment.assignmentId}>
+                <TableCell>{assignment.courseCode}</TableCell>
+                <TableCell>{assignment.courseName}</TableCell>
+                <TableCell>{assignment.academicYear}</TableCell>
+                <TableCell>{assignment.semester}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Box>
+  );
+
+  const renderContent = () => {
+    switch (activeModule) {
+      case 'dashboard': return renderDashboard();
+      case 'courses': return renderCourses();
+      default:
+        return (
+          <Box sx={{ textAlign: 'center', mt: 4 }}>
+            <Typography variant="h5" color="text.secondary">Module under development</Typography>
+          </Box>
+        );
+    }
+  };
+
+  return (
+    <Box sx={{ display: 'flex' }}>
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Toolbar>
+          <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>
+            University ERP - Faculty Dashboard
+          </Typography>
+          <Chip label={user?.email || 'Faculty'} sx={{ mr: 2, bgcolor: 'rgba(255,255,255,0.2)' }} />
+          <Button color="inherit" startIcon={<Logout />} onClick={handleLogout}>Logout</Button>
+        </Toolbar>
+      </AppBar>
+      <Drawer
+        variant="permanent"
+        sx={{
+          width: drawerWidth,
+          flexShrink: 0,
+          '& .MuiDrawer-paper': { width: drawerWidth, boxSizing: 'border-box' },
+        }}
+      >
+        <Toolbar />
+        <Box sx={{ overflow: 'auto' }}>
+          <List>
+            {menuItems.map((item) => (
+              <ListItem
+                button
+                key={item.text}
+                onClick={() => setActiveModule(item.module)}
+                selected={activeModule === item.module}
+                sx={{
+                  '&.Mui-selected': { bgcolor: 'primary.light', color: 'white' },
+                  '&.Mui-selected:hover': { bgcolor: 'primary.main' }
+                }}
+              >
+                <ListItemIcon sx={{ color: activeModule === item.module ? 'white' : 'inherit' }}>
+                  {item.icon}
+                </ListItemIcon>
+                <ListItemText primary={item.text} />
+              </ListItem>
+            ))}
+          </List>
+        </Box>
+      </Drawer>
+      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+        <Toolbar />
+        {renderContent()}
+      </Box>
+  );
+};
+
+export default FacultyDashboard;
