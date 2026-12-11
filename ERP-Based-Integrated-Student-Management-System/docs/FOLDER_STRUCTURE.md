@@ -27,7 +27,7 @@ backend/
 │       │   ├── security/                    # Security Configuration
 │       │   └── exception/                   # Exception Handling
 │       └── resources/
-│           └── application.properties         # Application config
+│           └── application.properties         # Environment-based configuration
 ```
 
 ## Frontend Structure (React)
@@ -35,16 +35,16 @@ backend/
 ```
 frontend/
 ├── package.json                # NPM dependencies
-├── vite.config.js             # Vite configuration
-├── index.html                 # HTML template
+├── vite.config.js              # Vite configuration
+├── index.html                  # HTML template
 └── src/
-    ├── main.jsx               # React entry point
-    ├── App.jsx                # Main application component
-    ├── index.css              # Global styles
-    ├── context/               # React Context
-    ├── services/              # API services
-    ├── components/            # Reusable components
-    └── pages/                # Page components
+    ├── main.js                 # React entry point
+    ├── App.jsx                 # Main application component
+    ├── index.css               # Global styles
+    ├── context/                # React Context
+    ├── services/               # API services
+    ├── components/             # Reusable components
+    └── pages/                  # Page components
 ```
 
 ## Key Features
@@ -52,7 +52,7 @@ frontend/
 ### Authentication Module
 - JWT-based authentication
 - Role-based authorization (ADMIN, FACULTY, STUDENT)
-- Secure password hashing with BCrypt
+- Password hashing through the security layer
 
 ### Student Management
 - CRUD operations for students
@@ -113,7 +113,12 @@ npm run dev
 mysql -u root -p < database/schema.sql
 ```
 
-## Default Credentials
-- Admin: admin@university.edu / admin123
-- Faculty: john.smith@university.edu / faculty123
-- Student: student1@university.edu / student123
+## Configuration and security
+
+Set database credentials and a private JWT signing key through environment variables before starting the backend:
+- `DB_USERNAME`
+- `DB_PASSWORD`
+- `DB_URL` (optional)
+- `JWT_SECRET` (required; use a random value of at least 256 bits)
+
+Do not publish local passwords, signing keys, real user records, or production secrets. If any credential was exposed in an earlier public commit, rotate it; changing the current file does not erase Git history.
